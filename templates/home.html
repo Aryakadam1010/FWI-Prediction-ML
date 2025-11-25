@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FWI Prediction</title>
+
+    <!-- SweetAlert Library -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(135deg, #5b247a, #1bcedf);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 40px 50px;
+            border-radius: 18px;
+            text-align: center;
+            width: 380px;
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            margin-bottom: 25px;
+            font-size: 28px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #ffb300;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            border-radius: 12px;
+            margin-top: 12px;
+            transition: 0.3s ease-in-out;
+        }
+
+        button:hover {
+            background: #ff9800;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>🔥 Fire Weather Index Prediction System</h1>
+
+        <form action="{{ url_for('predict_datapoint') }}" method="post">
+            <input type="text" name="Temperature" placeholder="Temperature" required>
+            <input type="text" name="RH" placeholder="Relative Humidity" required>
+            <input type="text" name="Ws" placeholder="Wind Speed" required>
+            <input type="text" name="Rain" placeholder="Rain" required>
+            <input type="text" name="FFMC" placeholder="FFMC" required>
+            <input type="text" name="DMC" placeholder="DMC" required>
+            <input type="text" name="ISI" placeholder="ISI" required>
+            <input type="text" name="Region" placeholder="Region" required>
+
+            <button type="submit">Predict</button>
+        </form>
+    </div>
+
+    {% if result %}
+    <script>
+        let fwiValue = parseFloat("{{ result }}");
+        let message = "{{ message }}";
+
+        let alertType;
+        let alertIcon;
+
+        if (fwiValue < 12) {
+            alertType = "#28a745";
+            alertIcon = "success";
+        } else if (fwiValue < 30) {
+            alertType = "#ffc107";
+            alertIcon = "warning";
+        } else {
+            alertType = "#dc3545";
+            alertIcon = "error";
+        }
+
+        Swal.fire({
+            title: "FWI Prediction: " + fwiValue.toFixed(2),
+            text: message,
+            icon: alertIcon,
+            confirmButtonColor: alertType,
+            confirmButtonText: "OK",
+            backdrop: true,
+            allowOutsideClick: false,
+            timerProgressBar: true
+        });
+    </script>
+    {% endif %}
+
+</body>
+</html>
